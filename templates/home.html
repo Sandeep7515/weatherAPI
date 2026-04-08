@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="WeatherNow — Professional real-time weather dashboard. Get live temperature, humidity, wind speed and more.">
+    <title>WeatherNow — Live Weather Dashboard</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+<div class="dashboard">
+
+    <!-- ══════════════════════════════
+         LEFT PANEL — Blue Sidebar
+         ══════════════════════════════ -->
+    <aside class="left-panel">
+
+        <div class="panel-top">
+
+            {% if weather is defined and weather %}
+                <!-- City Info -->
+                <div class="city-name">
+                    <i class="bi bi-geo-alt-fill"></i>
+                    {{ weather.city }}, {{ weather.country }}
+                </div>
+                <div class="city-date">
+                    {% if current_datetime1 %}{{ current_datetime1 }}{% endif %}
+                </div>
+
+                <!-- Big Temp -->
+                <div class="big-temp">{{ weather.temp }}<sup>°C</sup></div>
+
+                <div class="weather-condition">
+                    <i class="bi bi-brightness-high-fill"></i>
+                    {{ weather.description }}
+                </div>
+
+                <!-- Coordinates -->
+                <div class="coords">
+                    <span class="coord-pill">
+                        <i class="bi bi-arrow-up-right"></i>
+                        Lat {{ weather.latitude }}
+                    </span>
+                    <span class="coord-pill">
+                        <i class="bi bi-arrow-right"></i>
+                        Lon {{ weather.longitude }}
+                    </span>
+                </div>
+
+            {% else %}
+                <!-- Placeholder when no city searched -->
+                <div class="city-name"><i class="bi bi-geo-alt"></i> —</div>
+                <div class="city-date">Search a city to begin</div>
+                <div class="big-temp">—<sup>°</sup></div>
+                <div class="weather-condition"><i class="bi bi-cloud"></i> No data</div>
+            {% endif %}
+
+        </div>
+
+        <!-- Decorative skyline -->
+        <div class="skyline">🏙️</div>
+
+    </aside>
+
+    <!-- ══════════════════════════════
+         RIGHT PANEL — Main Content
+         ══════════════════════════════ -->
+    <main class="right-panel">
+
+        <!-- Top Bar -->
+        <div class="top-bar">
+            <div class="greeting">
+                <h1>
+                    {% if weather is defined and weather %}
+                        Weather in {{ weather.city }}
+                    {% else %}
+                        Welcome to WeatherNow
+                    {% endif %}
+                </h1>
+                <p>Check out today's weather information</p>
+            </div>
+            {% if current_datetime1 %}
+            <div class="clock-badge">
+                <i class="bi bi-clock"></i>
+                {{ current_datetime1 }}
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Search Box -->
+        <div class="search-wrapper">
+            <form method="POST" autocomplete="off">
+                <input
+                    type="text"
+                    name="city"
+                    id="text-box"
+                    placeholder="Search for a city…"
+                    {% if weather is defined and weather %}value="{{ weather.city }}"{% endif %}
+                    required
+                >
+                <button type="submit" aria-label="Search">
+                    <i class="bi bi-search"></i>
+                </button>
+            </form>
+        </div>
+
+        <!-- Error -->
+        {% if error %}
+        <div class="error-state">
+            <img src="{{ url_for('static', filename='images/place_not_found.png') }}" alt="City Not Found" class="error-icon-large">
+            <h2>City Not Found</h2>
+            <p>Try searching for another city</p>
+        </div>
+        {% endif %}
+
+        <!-- ── Weather Data ───────────────────── -->
+        {% if weather is defined and weather %}
+
+        <!-- Temperature Strip -->
+        <div>
+            <div class="section-title">
+                <i class="bi bi-thermometer-half"></i> Temperature Overview
+            </div>
+            <div class="temp-strip">
+
+                <div class="temp-strip-card">
+                    <div class="strip-label">Current</div>
+                    <div class="strip-value">{{ weather.temp }}<span class="strip-unit">°C</span></div>
+                    <div class="strip-icon"><i class="bi bi-thermometer-high"></i> Live</div>
+                </div>
+
+                <div class="temp-strip-card">
+                    <div class="strip-label">Feels Like</div>
+                    <div class="strip-value">{{ weather.feels_like }}<span class="strip-unit">°C</span></div>
+                    <div class="strip-icon"><i class="bi bi-person-fill"></i> Perceived</div>
+                </div>
+
+                <div class="temp-strip-card">
+                    <div class="strip-label">Min / Max</div>
+                    <div class="strip-value">{{ weather.temp_min }}<span class="strip-unit">° / </span>{{ weather.temp_max }}<span class="strip-unit">°</span></div>
+                    <div class="strip-icon"><i class="bi bi-arrows-expand"></i> Range</div>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- More Details Grid -->
+        <div class="details-section">
+            <div class="section-title">
+                <i class="bi bi-grid-fill"></i> More details of today's weather
+            </div>
+            <div class="details-grid">
+
+                <!-- Humidity -->
+                <div class="metric-card">
+                    <div class="metric-header">
+                        <span class="metric-label">Humidity</span>
+                        <span class="metric-icon"><i class="bi bi-droplet-fill"></i></span>
+                    </div>
+                    <div class="metric-value">{{ weather.humidity }}<span class="metric-unit">%</span></div>
+                    {% if weather.humidity > 80 %}
+                        <span class="metric-tag tag-bad">High</span>
+                    {% elif weather.humidity > 60 %}
+                        <span class="metric-tag tag-medium">Moderate</span>
+                    {% else %}
+                        <span class="metric-tag tag-good">Normal</span>
+                    {% endif %}
+                    <div class="progress-bar-wrap">
+                        <div class="progress-track">
+                            <div class="progress-fill {% if weather.humidity > 80 %}fill-warning{% endif %}"
+                                 style="width: {{ weather.humidity }}%"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Wind -->
+                <div class="metric-card">
+                    <div class="metric-header">
+                        <span class="metric-label">Wind Speed</span>
+                        <span class="metric-icon"><i class="bi bi-wind"></i></span>
+                    </div>
+                    <div class="metric-value">{{ weather.wind_speed }}<span class="metric-unit"> m/s</span></div>
+                    {% if weather.wind_speed > 10 %}
+                        <span class="metric-tag tag-bad">Strong</span>
+                    {% elif weather.wind_speed > 5 %}
+                        <span class="metric-tag tag-medium">Moderate</span>
+                    {% else %}
+                        <span class="metric-tag tag-good">Calm</span>
+                    {% endif %}
+                    <div class="progress-bar-wrap">
+                        <div class="progress-track">
+                            <div class="progress-fill"
+                                 style="width: {{ [weather.wind_speed * 5, 100] | min }}%"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Pressure -->
+                <div class="metric-card">
+                    <div class="metric-header">
+                        <span class="metric-label">Pressure</span>
+                        <span class="metric-icon"><i class="bi bi-speedometer2"></i></span>
+                    </div>
+                    <div class="metric-value">{{ weather.pressure }}<span class="metric-unit"> hPa</span></div>
+                    {% if weather.pressure > 1020 %}
+                        <span class="metric-tag tag-good">High</span>
+                    {% elif weather.pressure < 1000 %}
+                        <span class="metric-tag tag-bad">Low</span>
+                    {% else %}
+                        <span class="metric-tag tag-normal">Normal</span>
+                    {% endif %}
+                    <div class="progress-bar-wrap">
+                        <div class="progress-track">
+                            <div class="progress-fill"
+                                 style="width: {{ [((weather.pressure - 950) / 100 * 100) | round, 100] | min }}%"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Precipitation -->
+                <div class="metric-card">
+                    <div class="metric-header">
+                        <span class="metric-label">Precipitation</span>
+                        <span class="metric-icon"><i class="bi bi-cloud-rain-fill"></i></span>
+                    </div>
+                    <div class="metric-value">{{ weather.precipitation }}<span class="metric-unit"> mm</span></div>
+                    {% if weather.precipitation > 0 %}
+                        <span class="metric-tag tag-medium">Raining</span>
+                    {% else %}
+                        <span class="metric-tag tag-good">Dry</span>
+                    {% endif %}
+                    <div class="progress-bar-wrap">
+                        <div class="progress-track">
+                            <div class="progress-fill"
+                                 style="width: {{ [weather.precipitation * 10, 100] | min }}%"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Description -->
+                <div class="metric-card">
+                    <div class="metric-header">
+                        <span class="metric-label">Condition</span>
+                        <span class="metric-icon"><i class="bi bi-cloud-sun-fill"></i></span>
+                    </div>
+                    <div class="metric-value" style="font-size: 1.1rem; font-weight: 600; line-height: 1.4; letter-spacing: 0;">
+                        {{ weather.description }}
+                    </div>
+                    <span class="metric-tag tag-normal">Live</span>
+                </div>
+
+            </div>
+        </div>
+
+        {% else %}
+
+        <!-- Empty state -->
+        <div class="empty-state">
+            <div class="empty-icon">🌤️</div>
+            <h3>Search for any city worldwide</h3>
+            <p>Enter a city name above to get live weather data instantly.</p>
+        </div>
+
+        {% endif %}
+
+    </main>
+</div>
+
+<footer>
+    Powered by OpenWeatherMap API &nbsp;·&nbsp; Developed by <strong>Sandeep</strong>
+</footer>
+
+</body>
+</html>
