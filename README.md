@@ -58,10 +58,7 @@ python app.py
 
 This project uses the [OpenWeatherMap Current Weather API](https://openweathermap.org/current).
 
-## License
-
-MIT License - feel free to use this project for your own purposes.
 
 ## Author
+Sandeep Padala
 
-Your Name
